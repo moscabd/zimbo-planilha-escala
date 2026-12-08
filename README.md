@@ -44,7 +44,7 @@ para os **36 funcionários** do supermercado (Seg–Sáb 07h–21h, Dom 07h–20
 ## Documentação
 
 - [Tutorial fácil (para qualquer pessoa, do zero)](docs/TUTORIAL_FACIL.md) — passo a passo sem jargão
-- [Guia rápido em 1 página (PDF para imprimir/entregar)](docs/TUTORIAL_1PAGINA.pdf)
+- [Guia rápido em PDF (2 páginas, layout limpo)](docs/TUTORIAL_RAPIDO.pdf)
 - [Guia simples de uso (para leigos)](docs/GUIA_LEIGO.md) — como operar a planilha no dia a dia
 - [Versão Premium](excel/LEIA-ME_PREMIUM.md) — design minimalista/premium com 10 KPIs, 4 gráficos e indicadores de cobertura % e jornada
 - [Comparativo das versões + relatório de testes](docs/COMPARATIVO_E_TESTES.md)
