@@ -59,12 +59,12 @@ node scripts/teste_regras.js   # ✅ TODOS OS TESTES PASSARAM
 
 ## Observações sobre o quadro de funcionários
 
-- Estrutura considerada (36): Padaria 4 · Hortifrúti 2 · Operadores de Caixa 9 ·
-  Fiscais de Caixa 3 · Açougue 7 · Prevenção de Perdas 2 · CPD 1 · Repositores 6 ·
+- Estrutura considerada (36): Açougue 8 · Padaria 3 · Caixa 12 (9 operadores +
+  3 fiscais) · Hortifrúti 2 · Prevenção de Perdas 2 · CPD 1 · Repositores 6 ·
   Encarregado de Reposição 1 · Motorista 1.
-- **Jaine Claudio Silva** foi alocada no **Açougue** (8ª pessoa) conforme a lista
-  mais recente do cliente; a Padaria fica com 3. Total segue 36 (sem Comprador e
-  Conferente, funções fora da escala operacional).
+- **Jaine Claudio Silva** está no **Açougue** (8 pessoas) e a Padaria com 3,
+  conforme a lista mais recente do cliente. Total segue 36 (Comprador e
+  Conferente ficam fora da escala operacional).
 - **Fábio Soares (Comprador)** e **Mikael (Conferente)** constavam na lista original, mas
   não fazem parte da estrutura de 36 — adicione-os em `dados/funcionarios.csv` e gere a
   escala novamente se quiser incluí-los.
