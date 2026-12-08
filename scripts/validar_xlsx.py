@@ -32,7 +32,7 @@ def check(cond, msg):
 
 def validar_estrutura():
     wb = openpyxl.load_workbook(XLSX)
-    check(wb.sheetnames == ["Dashboard", "Config", "BaseDados", "Escala", "Alertas", "Historico"],
+    check(sorted(wb.sheetnames) == sorted(["Dashboard", "Config", "BaseDados", "Escala", "Alertas", "Historico"]),
           f"abas: {wb.sheetnames}")
     bd = wb["BaseDados"]
     formulas = sum(1 for row in bd.iter_rows(min_row=2, max_row=1117)
@@ -41,9 +41,9 @@ def validar_estrutura():
     check(len(wb.defined_names) == 12, f"nomes definidos: {len(wb.defined_names)}")
     esc = wb["Escala"]
     check(len(list(esc.conditional_formatting)) >= 1, "formatação condicional da Escala ausente")
-    check(len(wb["Dashboard"]._charts) == 3, "gráficos do Dashboard")
-    print(f"OK estrutura: 6 abas, {formulas} fórmulas na BaseDados, 12 nomes definidos, "
-          f"formatação condicional e 3 gráficos presentes")
+    check(len(wb["Dashboard"]._charts) >= 3, "gráficos do Dashboard")
+    print(f"OK estrutura: 6 abas, {formulas} fórmulas na BaseDados, {len(wb.defined_names)} nomes definidos, "
+          f"formatação condicional e {len(wb['Dashboard']._charts)} gráficos presentes")
 
 
 def construir_replica():

@@ -44,6 +44,7 @@ para os **36 funcionários** do supermercado (Seg–Sáb 07h–21h, Dom 07h–20
 ## Documentação
 
 - [Guia simples de uso (para leigos)](docs/GUIA_LEIGO.md) — como operar a planilha no dia a dia
+- [Versão Premium](excel/LEIA-ME_PREMIUM.md) — design minimalista/premium com 10 KPIs, 4 gráficos e indicadores de cobertura % e jornada
 - [Comparativo das versões + relatório de testes](docs/COMPARATIVO_E_TESTES.md)
 - [Proposta de valor e ROI](docs/PROPOSTA_VALOR_ROI.md)
 - [Instalação das macros/botões](excel/LEIA-ME.md)
@@ -59,7 +60,9 @@ node scripts/teste_regras.js   # ✅ TODOS OS TESTES PASSARAM
 - Estrutura considerada (36): Padaria 4 · Hortifrúti 2 · Operadores de Caixa 9 ·
   Fiscais de Caixa 3 · Açougue 7 · Prevenção de Perdas 2 · CPD 1 · Repositores 6 ·
   Encarregado de Reposição 1 · Motorista 1.
-- **Jaine Claudio Silva** foi alocada na Padaria (4º vaga) para fechar o quadro de 36.
+- **Jaine Claudio Silva** foi alocada no **Açougue** (8ª pessoa) conforme a lista
+  mais recente do cliente; a Padaria fica com 3. Total segue 36 (sem Comprador e
+  Conferente, funções fora da escala operacional).
 - **Fábio Soares (Comprador)** e **Mikael (Conferente)** constavam na lista original, mas
   não fazem parte da estrutura de 36 — adicione-os em `dados/funcionarios.csv` e gere a
   escala novamente se quiser incluí-los.
