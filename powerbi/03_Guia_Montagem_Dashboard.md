@@ -5,6 +5,12 @@ dashboard gerencial no Power BI com Power Query e DAX.
 
 ---
 
+## Parte 0 — Fonte principal: a planilha Excel (recomendada)
+
+Abra `excel/Escala_Supermercado.xlsx` e no Power BI use **Obter Dados → Pasta de Trabalho**,
+selecionando a aba **BaseDados** (tabela automática com todas as colunas). Os CSVs da pasta
+`dados/gerado/` continuam funcionando como alternativa.
+
 ## Parte 1 — Gerar os dados
 
 ### Opção A — Aplicação web (sem instalar nada)

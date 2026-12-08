@@ -7,7 +7,9 @@ para os **36 funcionários** do supermercado (Seg–Sáb 07h–21h, Dom 07h–20
 
 | Caminho | Descrição |
 |---|---|
-| `app/index.html` | **Aplicação web interativa** — abre no navegador, gera a escala automaticamente, com todos os botões, filtros, dashboard e exportação |
+| `excel/Escala_Supermercado.xlsx` | **Planilha Excel padronizada** (entrega principal) — escala automática por fórmulas, dashboard, alertas e base do Power BI |
+| `excel/Modulo_Escala.bas` | **Módulo VBA** com as macros/botões (GERAR, NOVO MÊS, REORGANIZAR FOLGAS, FÉRIAS, HISTÓRICO, EXPORTAR CSV) |
+| `app/index.html` | Aplicação web interativa alternativa — abre no navegador, mesma automação |
 | `scripts/gerador_escala.py` | **Gerador em linha de comando** — grava CSVs mensais que alimentam o Power BI (histórico) |
 | `scripts/teste_regras.js` | Testes automatizados das regras (5x2, 42h, domingos, cobertura, sequências) |
 | `dados/funcionarios.csv` | Base dos 36 funcionários (setor, cargo, carga) — **edite aqui para atualizar o quadro** |
@@ -18,15 +20,14 @@ para os **36 funcionários** do supermercado (Seg–Sáb 07h–21h, Dom 07h–20
 
 ## Como usar (3 passos)
 
-1. **App web:** abra `app/index.html` no navegador → escolha mês/ano → **⚙️ GERAR ESCALA**.
-   Botões: GERAR ESCALA · ATUALIZAR ESCALA · NOVO MÊS · REORGANIZAR FOLGAS ·
-   EXPORTAR EXCEL · IMPRIMIR. Marque férias/afastamentos clicando nas células da matriz.
-   O histórico de cada mês fica salvo no próprio navegador.
-2. **CSV/Excel para Power BI:** `python3 scripts/gerador_escala.py 2025 1`
-   (variações: `--seed 42` para reorganizar folgas, `--override id,data,Férias`).
-3. **Power BI:** siga `powerbi/03_Guia_Montagem_Dashboard.md` — consultas M prontas,
-   medidas DAX, layout de 2 páginas (Visão Gerencial + Escala Mensal), cores
-   verde/vermelho/azul/amarelo e filtros de mês, ano, setor, funcionário, dia da semana e situação.
+1. **Planilha Excel (principal):** abra `excel/Escala_Supermercado.xlsx` → ajuste **Ano/Mês** na aba
+   Config → a escala recalcula sozinha (matriz, dashboard, alertas e base do Power BI).
+   Para os botões de automação, importe `excel/Modulo_Escala.bas` (ALT+F11) e rode `CriarBotoes`
+   — veja `excel/LEIA-ME.md`.
+2. **App web (alternativa):** abra `app/index.html` no navegador → **⚙️ GERAR ESCALA** —
+   mesmas regras, com filtros e exportação.
+3. **Power BI:** siga `powerbi/03_Guia_Montagem_Dashboard.md` — a origem dos dados pode ser a
+   própria aba `BaseDados` da planilha (Obter Dados → Pasta de Trabalho) ou os CSVs gerados.
 
 ## Regras implementadas (validadas por testes)
 
