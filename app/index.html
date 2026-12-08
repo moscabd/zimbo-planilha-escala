@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escala Inteligente — Supermercado | Gerenciamento 5x2 · 42h</title>
+<style>
+  :root{
+    --verde:#2e7d32; --verde-bg:#e8f5e9;
+    --vermelho:#c62828; --vermelho-bg:#ffebee;
+    --azul:#1565c0; --azul-bg:#e3f2fd;
+    --amarelo:#f9a825; --amarelo-bg:#fff8e1;
+    --cinza:#5f6368; --cinza-bg:#f1f3f4;
+    --escuro:#1f2733; --claro:#f6f8fb; --borda:#dfe4ea;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif; background:var(--claro); color:var(--escuro); font-size:14px;}
+  header{background:linear-gradient(90deg,#123c1f,#1b5e20 55%,#2e7d32); color:#fff; padding:16px 24px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;}
+  header h1{font-size:20px; font-weight:600;}
+  header .sub{font-size:12px; opacity:.85;}
+  .controles{display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#fff; padding:10px 16px; border-bottom:1px solid var(--borda); position:sticky; top:0; z-index:50;}
+  .controles label{font-size:12px; color:var(--cinza); font-weight:600;}
+  select,input{padding:6px 8px; border:1px solid var(--borda); border-radius:6px; background:#fff; font-size:13px;}
+  button{padding:8px 14px; border:none; border-radius:6px; cursor:pointer; font-size:12.5px; font-weight:600; color:#fff; transition:.15s;}
+  button:hover{filter:brightness(1.1);}
+  .b-gerar{background:#2e7d32;} .b-atual{background:#0277bd;} .b-novo{background:#6a1b9a;}
+  .b-reorg{background:#ef6c00;} .b-excel{background:#2e7d32;} .b-imp{background:#455a64;}
+  .abas{display:flex; gap:4px;}
+  .abas button{background:#e8eaed; color:#3c4043; border-radius:6px 6px 0 0;}
+  .abas button.ativa{background:#fff; color:#1b5e20; border:1px solid var(--borda); border-bottom:1px solid #fff;}
+  main{padding:18px 22px; max-width:1700px; margin:0 auto;}
+  .banner{display:none; background:var(--amarelo-bg); border:1px solid var(--amarelo); border-left:6px solid var(--amarelo); border-radius:8px; padding:10px 14px; margin-bottom:14px; font-size:13px;}
+  .banner b{color:#8d6e00;}
+  .banner ul{margin:6px 0 0 18px;}
+  .banner li{margin:2px 0;}
+  .pagina{display:none;} .pagina.ativa{display:block;}
+  h2{font-size:16px; margin:4px 0 12px; color:#1b5e20; border-bottom:2px solid #2e7d32; padding-bottom:6px;}
+  h3{font-size:14px; margin:16px 0 8px; color:#37474f;}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:18px;}
+  .card{background:#fff; border:1px solid var(--borda); border-radius:10px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); border-top:4px solid var(--verde);}
+  .card .valor{font-size:28px; font-weight:700;}
+  .card .rotulo{font-size:12px; color:var(--cinza); margin-top:2px;}
+  .c-verde{border-top-color:var(--verde);} .c-vermelho{border-top-color:var(--vermelho);}
+  .c-azul{border-top-color:var(--azul);} .c-amarelo{border-top-color:var(--amarelo);}
+  .c-cinza{border-top-color:var(--cinza);} .c-roxo{border-top-color:#6a1b9a;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  @media(max-width:1100px){.grid2,.grid3{grid-template-columns:1fr;}}
+  .painel{background:#fff; border:1px solid var(--borda); border-radius:10px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .barra-linha{display:flex; align-items:center; gap:8px; margin:5px 0; font-size:12.5px;}
+  .barra-linha .nome{width:170px; min-width:110px; text-align:right; color:#37474f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .barra-linha .faixa{flex:1; background:#eef1f4; border-radius:5px; height:20px; overflow:hidden;}
+  .barra-linha .preencher{height:100%; border-radius:5px; color:#fff; font-size:11px; display:flex; align-items:center; padding-left:8px; min-width:22px; white-space:nowrap;}
+  .barra-linha .qtd{width:38px; font-weight:700; text-align:right;}
+  .bg-verde{background:var(--verde);} .bg-vermelho{background:var(--vermelho);}
+  .bg-azul{background:var(--azul);} .bg-amarelo{background:var(--amarelo); color:#5d4a00!important;}
+  .bg-cinza{background:var(--cinza);} .bg-roxo{background:#6a1b9a;}
+  table{border-collapse:collapse; width:100%; background:#fff; font-size:12px;}
+  th{background:#1b5e20; color:#fff; padding:6px 7px; text-align:left; position:sticky; top:0; font-weight:600; white-space:nowrap;}
+  td{padding:4px 7px; border-bottom:1px solid #eef1f4; white-space:nowrap;}
+  tr:nth-child(even) td{background:#fafbfc;}
+  .trolagem{overflow:auto; max-height:520px; border:1px solid var(--borda); border-radius:8px;}
+  .sit-T{background:var(--verde-bg)!important; color:var(--verde); font-weight:700;}
+  .sit-F{background:var(--vermelho-bg)!important; color:var(--vermelho); font-weight:700;}
+  .sit-Fe{background:var(--azul-bg)!important; color:var(--azul); font-weight:700;}
+  .sit-Af{background:var(--cinza-bg)!important; color:#455a64; font-weight:700;}
+  .sit-D{background:var(--amarelo-bg)!important; color:#8d6e00; font-weight:700;}
+  .legenda{display:flex; gap:16px; flex-wrap:wrap; margin:8px 0; font-size:12px;}
+  .legenda span{display:inline-flex; align-items:center; gap:5px;}
+  .pontinho{width:12px; height:12px; border-radius:3px; display:inline-block;}
+  .calendario{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+  .cal-dia{background:#fff; border:1px solid var(--borda); border-radius:8px; padding:7px; min-height:74px; font-size:11.5px;}
+  .cal-dia.fds{background:#fbfdf7;}
+  .cal-dia.hoje{outline:2px solid var(--verde);}
+  .cal-dia .num{font-weight:700; font-size:13px;}
+  .cal-dia .dom{color:var(--vermelho);}
+  .tagline{margin-top:4px; display:flex; flex-wrap:wrap; gap:3px;}
+  .tag{padding:1px 5px; border-radius:4px; font-size:10.5px; font-weight:700;}
+  .matriz td.cel{cursor:pointer; text-align:center; font-weight:700; min-width:34px;}
+  .matriz td.cel:hover{outline:2px solid #1b5e20;}
+  .aviso-vazio{text-align:center; padding:40px; color:var(--cinza); background:#fff; border:1px dashed var(--borda); border-radius:10px;}
+  .rodape-info{margin-top:20px; font-size:11.5px; color:var(--cinza);}
+  @media print{
+    header{background:#1b5e20!important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+    .controles,.abas,button{display:none!important;}
+    .trolagem{max-height:none; overflow:visible;}
+    .pagina{display:block!important; page-break-after:always;}
+    body{background:#fff;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🛒 Escala Inteligente — Supermercado</h1>
+    <div class="sub">Escala 5x2 · 42 horas semanais · 2 domingos de folga por mês · Seg–Sáb 07h–21h · Dom 07h–20h</div>
+  </div>
+  <div class="abas">
+    <button id="abaGer" class="ativa" onclick="trocarPagina('ger')">📊 Visão Gerencial</button>
+    <button id="abaEsc" onclick="trocarPagina('esc')">📅 Escala Mensal Detalhada</button>
+  </div>
+</header>
+
+<div class="controles">
+  <label>Mês</label>
+  <select id="fMes"></select>
+  <label>Ano</label>
+  <select id="fAno"></select>
+  <label>Setor</label>
+  <select id="fSetor"><option value="">Todos</option></select>
+  <label>Funcionário</label>
+  <select id="fFunc"><option value="">Todos</option></select>
+  <label>Dia da semana</label>
+  <select id="fDia"><option value="">Todos</option></select>
+  <label>Situação</label>
+  <select id="fSit">
+    <option value="">Todas</option><option>Trabalhando</option><option>Folga</option>
+    <option>Férias</option><option>Afastamento</option>
+  </select>
+  <span style="flex:1"></span>
+  <button class="b-gerar"  onclick="acao('gerar')">⚙️ GERAR ESCALA</button>
+  <button class="b-atual"  onclick="acao('atualizar')">🔄 ATUALIZAR ESCALA</button>
+  <button class="b-novo"   onclick="acao('novoMes')">➕ NOVO MÊS</button>
+  <button class="b-reorg"  onclick="acao('reorganizar')">🔀 REORGANIZAR FOLGAS</button>
+  <button class="b-excel"  onclick="acao('excel')">📥 EXPORTAR EXCEL</button>
+  <button class="b-imp"    onclick="window.print()">🖨️ IMPRIMIR</button>
+</div>
+
+<main>
+  <div id="banner" class="banner"></div>
+
+  <!-- ================= PÁGINA 1: VISÃO GERENCIAL ================= -->
+  <div id="pagGer" class="pagina ativa">
+    <div class="cards" id="cards"></div>
+
+    <div class="grid2">
+      <div class="painel"><h3>👥 Funcionários por setor</h3><div id="chSetor"></div></div>
+      <div class="painel"><h3>🗓️ Folgas por dia da semana (mês)</h3><div id="chDiaSem"></div></div>
+      <div class="painel"><h3>📈 Funcionários trabalhando por dia</h3><div id="chPorDia"></div></div>
+      <div class="painel"><h3>🕐 Cobertura operacional por horário (dia selecionado)</h3>
+        <div style="margin-bottom:6px;"><label>Dia: </label><input type="date" id="fData" onchange="render()"></div>
+        <div id="chHorario"></div></div>
+      <div class="painel"><h3>✅ Percentual de cobertura por setor (mês)</h3><div id="chCobertura"></div></div>
+      <div class="painel"><h3>📅 Distribuição de folgas por setor</h3><div id="chFolgaSetor"></div></div>
+    </div>
+
+    <div class="painel" style="margin-top:16px;">
+      <h3>☀️ Relatório de domingos — trabalhados × folga por funcionário</h3>
+      <div class="trolagem"><table id="tbDomingos"></table></div>
+    </div>
+
+    <div class="painel" style="margin-top:16px;">
+      <h3>⏱️ Horas previstas, trabalhadas e possíveis horas extras (por semana ISO)</h3>
+      <div class="trolagem"><table id="tbHoras"></table></div>
+    </div>
+
+    <div class="painel" style="margin-top:16px;">
+      <h3>👥 Tabela de funcionários por setor</h3>
+      <div class="trolagem"><table id="tbFuncSetor"></table></div>
+    </div>
+  </div>
+
+  <!-- ================= PÁGINA 2: ESCALA MENSAL DETALHADA ================= -->
+  <div id="pagEsc" class="pagina">
+    <div class="painel">
+      <h3>🗓️ Calendário mensal da escala</h3>
+      <div class="calendario" id="calendario"></div>
+      <div class="legenda">
+        <span><i class="pontinho" style="background:var(--verde)"></i> Trabalhando</span>
+        <span><i class="pontinho" style="background:var(--vermelho)"></i> Folga</span>
+        <span><i class="pontinho" style="background:var(--azul)"></i> Férias</span>
+        <span><i class="pontinho" style="background:var(--cinza)"></i> Afastamento</span>
+        <span><i class="pontinho" style="background:var(--amarelo)"></i> Atenção / falta de cobertura</span>
+      </div>
+    </div>
+
+    <div class="painel" style="margin-top:16px;">
+      <h3>📐 Matriz de horários — entrada / saída / intervalo
+        <small style="font-weight:400;color:var(--cinza)">(clique em uma célula para marcar Férias ou Afastamento)</small></h3>
+      <div class="trolagem"><table class="matriz" id="tbMatriz"></table></div>
+    </div>
+
+    <div class="painel" style="margin-top:16px;">
+      <h3>📋 Tabela automática da escala (base para Power BI / Excel)</h3>
+      <div class="trolagem"><table id="tbEscala"></table></div>
+    </div>
+  </div>
+
+  <div class="rodape-info">
+    Regras automáticas: escala 5x2 (2 folgas por semana) · 8h24 por dia = 42h semanais · intervalo de 1h ·
+    2 domingos de folga por funcionário/mês · folgas de segunda a sábado equilibradas por setor ·
+    turnos alternados (Abertura 07:00 · Intermediário 09:48 · Fechamento) · alertas de falta de cobertura.
+  </div>
+</main>
+
+<script>
+/* ============================================================
+   BASE DE FUNCIONÁRIOS (36) — editar nomes/horários aqui ou
+   importar pela planilha dados/funcionarios.csv do repositório
+   ============================================================ */
+const FUNCIONARIOS = [
+  {id:1, nome:"Janaina Carla de Oliveira", setor:"Padaria", cargo:"Padeiro"},
+  {id:2, nome:"Sheyla Evangelista", setor:"Padaria", cargo:"Padeiro"},
+  {id:3, nome:"Adnann", setor:"Padaria", cargo:"Padeiro"},
+  {id:4, nome:"Jaine Claudio Silva", setor:"Padaria", cargo:"Padeiro"},
+  {id:5, nome:"Helder Santos", setor:"Hortifrúti", cargo:"Repositor Hortifrúti"},
+  {id:6, nome:"Antonio Evangelista", setor:"Hortifrúti", cargo:"Repositor Hortifrúti"},
+  {id:7, nome:"Michele Alves Santos", setor:"Linha de Frente", cargo:"Operador de Caixa"},
+  {id:8, nome:"Matheus Vital", setor:"Linha de Frente", cargo:"Operador de Caixa"},
+  {id:9, nome:"Gabriel dos Santos", setor:"Linha de Frente", cargo:"Operador de Caixa"},
+  {id:10,nome:"Mikaellen Gomes Fe", setor:"Linha de Frente", cargo:"Operador de Caixa"},
+  {id:11,nome:"Danielle", setor:"Linha de Frente", cargo:"Operador de Caixa"},
+  {id:12,nome:"Débora", setor:"Linha de Frente", cargo:"Operador de Caixa"},
+  {id:13,nome:"Yngredy", setor:"Linha de Frente", cargo:"Operador de Caixa"},
+  {id:14,nome:"Veronica", setor:"Linha de Frente", cargo:"Operador de Caixa"},
+  {id:15,nome:"Ana Luiza", setor:"Linha de Frente", cargo:"Operador de Caixa"},
+  {id:16,nome:"Mary France de Oliv", setor:"Linha de Frente", cargo:"Fiscal de Caixa"},
+  {id:17,nome:"Paula Cristine Nunes", setor:"Linha de Frente", cargo:"Fiscal de Caixa"},
+  {id:18,nome:"Thiago Souza", setor:"Linha de Frente", cargo:"Fiscal de Caixa"},
+  {id:19,nome:"Jairo Veloso da Silva", setor:"Açougue", cargo:"Açougueiro"},
+  {id:20,nome:"José Antonio Gonçalves", setor:"Açougue", cargo:"Açougueiro"},
+  {id:21,nome:"Weliton Cordeiro L", setor:"Açougue", cargo:"Açougueiro"},
+  {id:22,nome:"Arlinda", setor:"Açougue", cargo:"Açougueiro"},
+  {id:23,nome:"Pascoal", setor:"Açougue", cargo:"Açougueiro"},
+  {id:24,nome:"Weverton", setor:"Açougue", cargo:"Açougueiro"},
+  {id:25,nome:"Denis Henrique", setor:"Açougue", cargo:"Açougueiro"},
+  {id:26,nome:"Warley", setor:"Prevenção de Perdas", cargo:"Prevencionista"},
+  {id:27,nome:"Roberto Kelven", setor:"Prevenção de Perdas", cargo:"Prevencionista"},
+  {id:28,nome:"Hellen Cristina", setor:"CPD", cargo:"Operador de CPD"},
+  {id:29,nome:"José Marcos Jedean", setor:"Reposição", cargo:"Repositor"},
+  {id:30,nome:"Emanuelle Nayane", setor:"Reposição", cargo:"Repositor"},
+  {id:31,nome:"Francisco Hildo Silva", setor:"Reposição", cargo:"Repositor"},
+  {id:32,nome:"Marcio Fernandes", setor:"Reposição", cargo:"Repositor"},
+  {id:33,nome:"Leandro", setor:"Reposição", cargo:"Repositor"},
+  {id:34,nome:"Sebastião Adaquis", setor:"Reposição", cargo:"Repositor"},
+  {id:35,nome:"Jeferson Sousa", setor:"Reposição", cargo:"Encarregado de Reposição"},
+  {id:36,nome:"Rui Francisco Machado", setor:"Motorista", cargo:"Motorista"}
+];
+
+/* Cobertura mínima desejada por setor (pessoas presentes por dia) */
+const COBERTURA_MIN = {
+  "Padaria":1, "Hortifrúti":1, "Linha de Frente":5, "Açougue":2,
+  "Prevenção de Perdas":1, "CPD":1, "Reposição":3, "Motorista":1
+};
+
+/* Turnos: minutos desde 00:00 — 8h24 trabalhadas + 1h de intervalo */
+const TURNOS = [
+  {nome:"Abertura",     ini:420,  fim:984,  intIni:660, intFim:720},   // 07:00–16:24
+  {nome:"Intermediário",ini:588,  fim:1152, intIni:810, intFim:870},   // 09:48–19:12
+  {nome:"Fechamento",   ini:696,  fim:1260, intIni:930, intFim:990}    // 11:36–21:00
+];
+const MIN_POR_DIA = 504;      // 8h24
+const HORAS_DIA = 8.4;        // 42h / 5 dias
+const HORA_ABRE_DOM = 420;    // domingo fecha 20:00 (1200)
+
+const DIAS_SEM = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+
+const chaveMes = (a,m)=> a+"-"+String(m).padStart(2,"0");
+function storageKey(){ return "escala_super_" + chaveMes(anoSel, mesSel); }
+
+let mesSel, anoSel, escala=[], overrides={}, alerts=[];
+
+/* ================= GERADOR AUTOMÁTICO DA ESCALA ================= */
+function gerarEscala(a,m,seed){
+  const rnd = (n)=>{ const x = Math.sin(seed*9301 + n*49297)*233280; return x - Math.floor(x); };
+  const primeiro = new Date(a, m-1, 1);
+  const ndias = new Date(a, m, 0).getDate();
+  const dias = []; for(let d=1; d<=ndias; d++) dias.push(new Date(a, m-1, d));
+
+  const sundays = dias.filter(d=>d.getDay()===0);
+  const S = sundays.length;
+
+  // 1) dois domingos de folga por funcionário (revezamento circular)
+  const domingosFolga = {};
+  FUNCIONARIOS.forEach((f,k)=>{
+    const l1 = sundays[k % S];
+    const l2 = sundays[(k+2) % S];
+    domingosFolga[f.id] = [l1, l2].filter(Boolean).map(d=>d.getDate());
+  });
+
+  // 2) semanas (seg–dom) que intersectam o mês
+  const semanas = [];
+  let ini = new Date(primeiro);
+  ini.setDate(ini.getDate() - ((ini.getDay()+6)%7));
+  while(ini <= dias[ndias-1]){
+    const fim = new Date(ini); fim.setDate(fim.getDate()+6);
+    semanas.push([new Date(ini), fim]);
+    ini.setDate(ini.getDate()+7);
+  }
+
+  // contadores de equilíbrio: folgas por dia da semana dentro do setor
+  const offSetorDia = {};   // setor|dataISO -> qtd folgas
+  const offSemanaSetor = {}; // setor|diaSemana -> qtd
+  const countOff = (setor, dISO, dSem)=>{ offSetorDia[setor+"|"+dISO]=(offSetorDia[setor+"|"+dISO]||0)+1; offSemanaSetor[setor+"|"+dSem]=(offSemanaSetor[setor+"|"+dSem]||0)+1; };
+  const setoresN = {};
+  FUNCIONARIOS.forEach(f=> setoresN[f.setor]=(setoresN[f.setor]||0)+1);
+  const maxOff = (setor)=>{ const n=setoresN[setor]; return n>=4? Math.max(2,Math.floor(n/2)) : 1; };
+
+  // registro de folgas escolhidas para checagem de cobertura depois
+  const folgaPorFunc = {};  // id -> Set(dataISO)
+
+  FUNCIONARIOS.forEach((f,k)=>{
+    folgaPorFunc[f.id] = new Set();
+    let prevFolga = null;
+    const noMes = (d)=> d.getMonth()===m-1 && d.getFullYear()===a;
+    semanas.forEach(([ws,wf],wi)=>{
+      const fullSemana = [];
+      for(let d=new Date(ws); d<=wf; d.setDate(d.getDate()+1)) fullSemana.push(new Date(d));
+      const temDomFolga = fullSemana.some(d=>d.getDay()===0 && domingosFolga[f.id].includes(d.getDate()));
+      const qtdFolgasSemana = temDomFolga ? 1 : 2;
+
+      const uteis = fullSemana.filter(d=>d.getDay()!==0);
+      const DIA = 864e5;
+      const pares = [];
+      for(let i=0;i<uteis.length;i++) for(let j=i+1;j<uteis.length;j++)
+        if(uteis[j]-uteis[i]>=3*DIA) pares.push([uteis[i],uteis[j]]);
+
+      const candidatos = qtdFolgasSemana===2 ? pares.map(p=>p) : uteis.map(d=>[d]);
+
+      const cabePrev = (d, limite)=> !prevFolga || (d - prevFolga) <= limite;
+
+      let melhor=null, melhorScore=Infinity;
+      for(const limite of [7, 9, Infinity]){
+        candidatos.forEach((diasC)=>{
+          if(melhor) return;
+          if(!diasC.every(d=>cabePrev(d, limite*DIA))) return;
+          let ok=true, score=0;
+          diasC.forEach(d=>{
+            const dISO=d.toISOString().slice(0,10), dSem=d.getDay();
+            const cnt=noMes(d)?(offSetorDia[f.setor+"|"+dISO]||0):0;
+            const sem=offSemanaSetor[f.setor+"|"+dSem]||0;
+            if(noMes(d) && cnt>=maxOff(f.setor)) ok=false;
+            score += cnt*10 + sem*3 + rnd(k*31+wi*17+dSem*7)*2;
+          });
+          if(ok && score<melhorScore){ melhorScore=score; melhor=diasC.slice(); }
+        });
+        if(melhor) break;
+      }
+
+      if(!melhor){
+        for(const d of uteis){
+          const dISO=d.toISOString().slice(0,10);
+          if(!noMes(d) || (offSetorDia[f.setor+"|"+dISO]||0) < maxOff(f.setor)){ melhor=[d]; break; }
+        }
+      }
+      if(!melhor && uteis.length) melhor=[uteis[Math.floor(rnd(k+wi)*uteis.length)]];
+
+      (melhor||[]).forEach(d=>{
+        if(noMes(d)){
+          folgaPorFunc[f.id].add(d.toISOString().slice(0,10));
+          countOff(f.setor, d.toISOString().slice(0,10), d.getDay());
+        }
+        if(!prevFolga || d>prevFolga) prevFolga = d;
+      });
+      // domingo de folga também conta no equilíbrio
+      fullSemana.filter(d=>d.getDay()===0 && domingosFolga[f.id].includes(d.getDate()))
+        .forEach(d=>{
+          if(noMes(d)){
+            folgaPorFunc[f.id].add(d.toISOString().slice(0,10));
+            countOff(f.setor, d.toISOString().slice(0,10), 0);
+          }
+          if(!prevFolga || d>prevFolga) prevFolga = d;
+        });
+    });
+  });
+
+  // 3) turnos alternados por semana (abertura / intermediário / fechamento)
+  escala = [];
+  FUNCIONARIOS.forEach((f,k)=>{
+    semanas.forEach(([ws,wf],wi)=>{
+      const turno = TURNOS[(k + wi + (seed%3)) % 3];
+      for(let d=new Date(ws); d<=wf; d.setDate(d.getDate()+1)){
+        if(d.getMonth()!==m-1 || d.getFullYear()!==a) continue;
+        const dISO = d.toISOString().slice(0,10);
+        const dom = d.getDay()===0;
+        let situacao = "Trabalhando";
+        if(folgaPorFunc[f.id].has(dISO)) situacao="Folga";
+        const ov = overrides[f.id+"|"+dISO];
+        if(ov) situacao = ov;
+        let ini=null, fim=null, iIni=null, iFim=null, turnoNome="-";
+        if(situacao==="Trabalhando"){
+          turnoNome = turno.nome;
+          ini = turno.ini; fim = dom && turno.fim>1200 ? 1200 : turno.fim;
+          iIni = turno.intIni; iFim = turno.intFim;
+        }
+        escala.push({
+          id:f.id, nome:f.nome, setor:f.setor, cargo:f.cargo,
+          data:dISO, dataObj:new Date(d), diaSem:DIAS_SEM[d.getDay()],
+          entrada:ini!==null?fmt(ini):"-", saida:fim!==null?fmt(fim):"-",
+          intervalo:(iIni!==null?fmt(iIni)+"–"+fmt(iFim):"-"),
+          turno:turnoNome, situacao:situacao,
+          horas:(situacao==="Trabalhando"? HORAS_DIA : 0),
+          domingoTrab:(dom && situacao==="Trabalhando")?"Sim":"",
+          domingoFolga:(dom && situacao==="Folga")?"Sim":""
+        });
+      }
+    });
+  });
+}
+
+function fmt(min){ return String(Math.floor(min/60)).padStart(2,"0")+":"+String(min%60).padStart(2,"0"); }
+
+/* ================= ALERTAS DE COBERTURA ================= */
+function calcularAlertas(){
+  alerts = [];
+  const porDia = {};
+  escala.forEach(r=>{
+    if(r.situacao==="Trabalhando"){
+      porDia[r.data+"|"+r.setor] = (porDia[r.data+"|"+r.setor]||0)+1;
+    }
+  });
+  const vistos = new Set();
+  escala.forEach(r=>{
+    const key = r.data+"|"+r.setor;
+    if(vistos.has(key)) return;
+    vistos.add(key);
+    const min = COBERTURA_MIN[r.setor] || 1;
+    const atuais = porDia[key]||0;
+    if(atuais < min){
+      alerts.push({data:r.data, dia:r.diaSem, setor:r.setor, presentes:atuais, minimo:min});
+    }
+  });
+  alerts.sort((x,y)=> x.data.localeCompare(y.data));
+}
+
+/* ================= PERSISTÊNCIA / HISTÓRICO ================= */
+function salvar(){
+  localStorage.setItem(storageKey(), JSON.stringify({escala, overrides, geradaEm:new Date().toISOString()}));
+}
+function carregar(){
+  const raw = localStorage.getItem(storageKey());
+  if(raw){ const o = JSON.parse(raw); escala = o.escala; overrides = o.overrides||{}; return true; }
+  return false;
+}
+
+/* ================= AÇÕES DOS BOTÕES ================= */
+function acao(tipo){
+  if(tipo==="gerar" || tipo==="reorganizar" || tipo==="novoMes"){
+    if(tipo==="novoMes"){
+      let m = mesSel+1, a = anoSel;
+      if(m>12){ m=1; a++; }
+      mesSel=m; anoSel=a; sincronizarSelectores();
+    }
+    const seed = (tipo==="reorganizar") ? Math.floor(Math.random()*100000)+1 : 1;
+    overrides = overrides || {};
+    gerarEscala(anoSel, mesSel, seed);
+    salvar();
+  } else if(tipo==="atualizar"){
+    if(!escala.length){ alert("Gere a escala primeiro."); return; }
+    gerarEscala(anoSel, mesSel, 1); salvar();
+  } else if(tipo==="excel"){ exportarExcel(); return; }
+  render();
+}
+
+/* ================= EXPORTAÇÃO EXCEL ================= */
+function exportarExcel(){
+  if(!escala.length){ alert("Gere a escala primeiro."); return; }
+  let html = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>
+  <table border=1><tr><th colspan="11"><h2>Escala ${MESES[mesSel-1]}/${anoSel} — Escala 5x2 · 42h</h2></th></tr>
+  <tr><th>Nome</th><th>Setor</th><th>Cargo</th><th>Data</th><th>Dia da semana</th><th>Entrada</th><th>Saída</th>
+  <th>Intervalo</th><th>Total de horas</th><th>Situação</th><th>Domingo trabalhado</th><th>Domingo de folga</th></tr>`;
+  escalaFiltrada().forEach(r=>{
+    html += `<tr><td>${r.nome}</td><td>${r.setor}</td><td>${r.cargo}</td><td>${r.data}</td><td>${r.diaSem}</td>
+    <td>${r.entrada}</td><td>${r.saida}</td><td>${r.intervalo}</td><td>${r.horas? r.horas.toFixed(2).replace(".",",") : 0}</td>
+    <td>${r.situacao}</td><td>${r.domingoTrab}</td><td>${r.domingoFolga}</td></tr>`;
+  });
+  html += `</table>
+  <table border=1 style="margin-top:20px"><tr><th colspan="4"><h3>Alertas de cobertura</h3></th></tr>
+  <tr><th>Data</th><th>Dia</th><th>Setor</th><th>Situação</th></tr>`;
+  alerts.forEach(a=>{ html += `<tr><td>${a.data}</td><td>${a.dia}</td><td>${a.setor}</td><td>${a.presentes} de ${a.minimo} mín.</td></tr>`; });
+  html += `</table></body></html>`;
+  const blob = new Blob(["\ufeff"+html], {type:"application/vnd.ms-excel"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `escala_${chaveMes(anoSel,mesSel)}.xls`;
+  link.click();
+}
+
+/* ================= FILTROS ================= */
+function escalaFiltrada(){
+  const s = document.getElementById("fSetor").value;
+  const fu = document.getElementById("fFunc").value;
+  const ds = document.getElementById("fDia").value;
+  const si = document.getElementById("fSit").value;
+  return escala.filter(r=>
+    (!s || r.setor===s) &&
+    (!fu || r.nome===fu) &&
+    (!ds || r.diaSem===ds) &&
+    (!si || r.situacao===si)
+  );
+}
+
+/* ================= RENDER ================= */
+function render(){
+  if(!escala.length){
+    document.getElementById("banner").style.display="none";
+    document.getElementById("cards").innerHTML = `<div class="aviso-vazio" style="grid-column:1/-1">
+      Nenhuma escala gerada para <b>${MESES[mesSel-1]}/${anoSel}</b>.<br><br>
+      Clique em <b>⚙️ GERAR ESCALA</b> para criar a escala automática do mês.</div>`;
+    ["chSetor","chDiaSem","chPorDia","chHorario","chCobertura","chFolgaSetor"].forEach(id=>document.getElementById(id).innerHTML="");
+    ["tbDomingos","tbHoras","tbFuncSetor","tbMatriz","tbEscala","calendario"].forEach(id=>document.getElementById(id).innerHTML="");
+    return;
+  }
+  calcularAlertas();
+  renderBanner();
+  renderCards();
+  renderGraficos();
+  renderTabelasGer();
+  renderCalendario();
+  renderMatriz();
+  renderTabelaEscala();
+}
+
+function renderBanner(){
+  const b = document.getElementById("banner");
+  if(!alerts.length){
+    b.style.display="none"; return;
+  }
+  b.style.display="block";
+  b.innerHTML = `<b>⚠️ ${alerts.length} alerta(s) de cobertura</b> — setores abaixo do mínimo em alguns dias (amarelo).
+   Sugestão: use <b>🔀 REORGANIZAR FOLGAS</b> ou ajuste folgas manualmente na matriz.
+   <ul>` + alerts.slice(0,8).map(a=>
+     `<li>${a.data} (${a.dia}) — ${a.setor}: ${a.presentes} presente(s), mínimo ${a.minimo}</li>`).join("") +
+   (alerts.length>8?`<li>... e mais ${alerts.length-8} dias</li>`:"") + `</ul>`;
+}
+
+function renderCards(){
+  const hojeISO = new Date().toISOString().slice(0,10);
+  const doMes = escala.filter(r=>true);
+  const hoje = doMes.filter(r=>r.data===hojeISO);
+  const noMesHoje = hoje.length? hoje : doMes.filter(r=>r.data===doMes[0].data);
+  const cont = (arr,s)=>arr.filter(r=>r.situacao===s).length;
+  const domTrab = doMes.filter(r=>r.domingoTrab==="Sim").length;
+  const domFolga = doMes.filter(r=>r.domingoFolga==="Sim").length;
+  const horasTot = doMes.reduce((s,r)=>s+r.horas,0);
+  const dataRef = noMesHoje[0].data;
+  const cards = [
+    ["Total de funcionários", FUNCIONARIOS.length, "c-verde"],
+    ["Trabalhando em "+dataRef, cont(noMesHoje,"Trabalhando"), "c-verde"],
+    ["De folga em "+dataRef, cont(noMesHoje,"Folga"), "c-vermelho"],
+    ["De férias (mês)", cont(doMes,"Férias"), "c-azul"],
+    ["Afastados (mês)", cont(doMes,"Afastamento"), "c-cinza"],
+    ["Domingos trabalhados", domTrab, "c-amarelo"],
+    ["Domingos de folga", domFolga, "c-verde"],
+    ["Horas previstas no mês", horasTot.toFixed(1).replace(".",","), "c-roxo"]
+  ];
+  document.getElementById("cards").innerHTML = cards.map(c=>
+    `<div class="card ${c[2]}"><div class="valor">${c[1]}</div><div class="rotulo">${c[0]}</div></div>`).join("");
+}
+
+function barra(id, dados, cor){
+  const max = Math.max(1, ...dados.map(d=>d[1]));
+  document.getElementById(id).innerHTML = dados.map(d=>
+    `<div class="barra-linha"><div class="nome" title="${d[0]}">${d[0]}</div>
+     <div class="faixa"><div class="preencher ${cor(d)}" style="width:${(d[1]/max*100)}%">${d[2]!==undefined?d[2]:(d[1]||"")}</div></div>
+     <div class="qtd">${d[1]}</div></div>`).join("");
+}
+
+function renderGraficos(){
+  const fil = escalaFiltrada();
+  const fonte = fil.length? fil : escala;
+
+  // funcionários por setor
+  const setores = {};
+  FUNCIONARIOS.forEach(f=> setores[f.setor]=(setores[f.setor]||0)+1);
+  barra("chSetor", Object.entries(setores).sort((a,b)=>b[1]-a[1]), ()=> "bg-verde");
+
+  // folgas por dia da semana
+  const folgasSem = {};
+  fonte.filter(r=>r.situacao==="Folga").forEach(r=> folgasSem[r.diaSem]=(folgasSem[r.diaSem]||0)+1);
+  const ordem = ["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+  barra("chDiaSem", ordem.map(d=>[d, folgasSem[d]||0]), ()=> "bg-vermelho");
+
+  // trabalhando por dia
+  const porDia = {};
+  fonte.filter(r=>r.situacao==="Trabalhando").forEach(r=> porDia[r.data]=(porDia[r.data]||0)+1);
+  const diasOrdenados = Object.keys(porDia).sort();
+  barra("chPorDia", diasOrdenados.map(d=>[d.slice(8)+"/"+d.slice(5,7), porDia[d]]), ()=> "bg-verde");
+
+  // cobertura por horário (dia selecionado)
+  const dtSel = document.getElementById("fData").value || new Date().toISOString().slice(0,10);
+  const doDia = fonte.filter(r=>r.data===dtSel && r.situacao==="Trabalhando");
+  const horas = {};
+  doDia.forEach(r=>{
+    const t = TURNOS.find(t=>t.nome===r.turno); if(!t) return;
+    const fim = new Date(r.data+"T00:00").getDay()===0 && t.fim>1200 ? 1200 : t.fim;
+    for(let h=t.ini; h<fim; h+=60){
+      const hh = fmt(h);
+      // desconta intervalo
+      const meio = h+30;
+      if(!(meio>t.intIni && meio<t.intFim)) horas[hh]=(horas[hh]||0)+1;
+    }
+  });
+  const faixas = []; for(let h=420; h<1260; h+=60) faixas.push([fmt(h), horas[fmt(h)]||0]);
+  barra("chHorario", faixas.map(f=>[f[0], f[1]]), (d)=> d[1]>=8?"bg-verde": d[1]>=4?"bg-amarelo":"bg-vermelho");
+
+  // percentual de cobertura por setor (mês)
+  const cob = {};
+  const req = {};
+  fonte.forEach(r=>{
+    req[r.setor] = COBERTURA_MIN[r.setor]||1;
+    cob[r.setor+"|"+r.data] = cob[r.setor+"|"+r.data] || {setor:r.setor, pres:0};
+    if(r.situacao==="Trabalhando") cob[r.setor+"|"+r.data].pres++;
+  });
+  const porSetor = {};
+  Object.values(cob).forEach(c=>{
+    porSetor[c.setor] = porSetor[c.setor] || {tot:0, ok:0};
+    porSetor[c.setor].tot++;
+    if(c.pres >= (req[c.setor]||1)) porSetor[c.setor].ok++;
+  });
+  barra("chCobertura", Object.entries(porSetor).map(([s,v])=>
+    [s, Math.round(v.ok/v.tot*100), Math.round(v.ok/v.tot*100)+"%"]),
+    (d)=> d[1]>=90?"bg-verde": d[1]>=70?"bg-amarelo":"bg-vermelho");
+
+  // distribuição de folgas por setor
+  const folgaSetor = {};
+  fonte.filter(r=>r.situacao==="Folga").forEach(r=> folgaSetor[r.setor]=(folgaSetor[r.setor]||0)+1);
+  barra("chFolgaSetor", Object.entries(folgaSetor).sort((a,b)=>b[1]-a[1]), ()=> "bg-roxo");
+}
+
+function renderTabelasGer(){
+  // domingos por funcionário
+  const fil = escalaFiltrada();
+  const fonte = fil.length? fil : escala;
+  const doms = {};
+  fonte.forEach(r=>{
+    if(r.diaSem!=="Domingo") return;
+    doms[r.nome] = doms[r.nome] || {trab:0, folga:0, setor:r.setor};
+    if(r.domingoTrab==="Sim") doms[r.nome].trab++;
+    if(r.domingoFolga==="Sim") doms[r.nome].folga++;
+  });
+  document.getElementById("tbDomingos").innerHTML =
+    `<tr><th>Funcionário</th><th>Setor</th><th>Domingos trabalhados</th><th>Domingos de folga</th><th>Meta (2 folgas)</th></tr>` +
+    Object.entries(doms).sort((a,b)=> a[1].setor.localeCompare(b[1].setor)).map(([n,d])=>
+      `<tr><td>${n}</td><td>${d.setor}</td><td class="sit-D">${d.trab}</td><td class="sit-T">${d.folga}</td>
+       <td>${d.folga>=2?"✔ OK":"⚠ Completar"}</td></tr>`).join("");
+
+  // horas por semana ISO
+  const sem = {};
+  fonte.forEach(r=>{
+    if(r.situacao!=="Trabalhando") return;
+    const d = new Date(r.data+"T00:00");
+    const alvo = new Date(d); alvo.setDate(d.getDate() - ((d.getDay()+6)%7));
+    const k = alvo.toISOString().slice(0,10);
+    sem[k] = sem[k] || {};
+    sem[k][r.nome] = (sem[k][r.nome]||0) + r.horas;
+  });
+  let linhas = `<tr><th>Semana (início)</th><th>Funcionário</th><th>Setor</th><th>Horas</th><th>Meta 42h</th><th>Horas extras</th></tr>`;
+  Object.keys(sem).sort().forEach(s=>{
+    Object.entries(sem[s]).forEach(([n,h])=>{
+      const f = FUNCIONARIOS.find(x=>x.nome===n);
+      const extra = Math.max(0, h-42);
+      linhas += `<tr><td>${s}</td><td>${n}</td><td>${f?f.setor:""}</td>
+        <td class="${h>42?"sit-D":"sit-T"}">${h.toFixed(2).replace(".",",")}</td><td>42,00</td>
+        <td>${extra>0? "⚠ "+extra.toFixed(2).replace(".",",") : "—"}</td></tr>`;
+    });
+  });
+  document.getElementById("tbHoras").innerHTML = linhas;
+
+  // funcionários por setor
+  const setores = {};
+  FUNCIONARIOS.forEach(f=> (setores[f.setor]=setores[f.setor]||[]).push(f));
+  document.getElementById("tbFuncSetor").innerHTML =
+    `<tr><th>Setor</th><th>Qtd</th><th>Cargos</th><th>Funcionários</th></tr>` +
+    Object.entries(setores).map(([s,arr])=>
+      `<tr><td><b>${s}</b></td><td>${arr.length}</td>
+       <td>${[...new Set(arr.map(a=>a.cargo))].join(", ")}</td>
+       <td>${arr.map(a=>a.nome).join(", ")}</td></tr>`).join("");
+}
+
+function renderCalendario(){
+  const cont = {};
+  escala.forEach(r=>{
+    cont[r.data] = cont[r.data] || {T:0,F:0,Fe:0,Af:0,alerta:false};
+    if(r.situacao==="Trabalhando") cont[r.data].T++;
+    else if(r.situacao==="Folga") cont[r.data].F++;
+    else if(r.situacao==="Férias") cont[r.data].Fe++;
+    else cont[r.data].Af++;
+  });
+  alerts.forEach(a=>{ if(cont[a.data]) cont[a.data].alerta=true; });
+
+  const primeiro = new Date(anoSel, mesSel-1, 1);
+  const ndias = new Date(anoSel, mesSel, 0).getDate();
+  const hojeISO = new Date().toISOString().slice(0,10);
+  let html = ["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(d=>`<div style="text-align:center;font-weight:700;color:#1b5e20">${d}</div>`).join("");
+  const offset = (primeiro.getDay()+6)%7;
+  for(let i=0;i<offset;i++) html += "<div></div>";
+  for(let d=1; d<=ndias; d++){
+    const dISO = `${anoSel}-${String(mesSel).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const dow = new Date(anoSel, mesSel-1, d).getDay();
+    const c = cont[dISO]||{T:0,F:0,Fe:0,Af:0};
+    html += `<div class="cal-dia ${dow===0?"fds":""} ${dISO===hojeISO?"hoje":""}">
+      <span class="num ${dow===0?"dom":""}">${d}</span> <small>${dow===0?"Dom":""}</small>
+      <div class="tagline">
+        ${c.T?`<span class="tag bg-verde">${c.T} trab</span>`:""}
+        ${c.F?`<span class="tag bg-vermelho">${c.F} folga</span>`:""}
+        ${c.Fe?`<span class="tag bg-azul">${c.Fe} férias</span>`:""}
+        ${c.Af?`<span class="tag bg-cinza">${c.Af} afast</span>`:""}
+        ${(cont[dISO]&&cont[dISO].alerta)?`<span class="tag bg-amarelo">⚠ cobertura</span>`:""}
+      </div></div>`;
+  }
+  document.getElementById("calendario").innerHTML = html;
+}
+
+function renderMatriz(){
+  const fil = escalaFiltrada();
+  const fonte = fil.length? fil : escala;
+  const nomes = [...new Set(fonte.map(r=>r.nome))];
+  const datas = [...new Set(escala.map(r=>r.data))].sort();
+  const map = {};
+  fonte.forEach(r=> map[r.nome+"|"+r.data] = r);
+  let html = `<tr><th>Funcionário</th><th>Setor</th>` + datas.map(d=>{
+    const dow = new Date(d+"T00:00").getDay();
+    return `<th class="${dow===0?"sit-D":""}">${d.slice(8)}/${d.slice(5,7)}</th>`;
+  }).join("") + `</tr>`;
+  nomes.forEach(n=>{
+    const ex = map[n+"|"+datas[0]];
+    html += `<tr><td>${n}</td><td>${ex?ex.setor:""}</td>`;
+    datas.forEach(d=>{
+      const r = map[n+"|"+d];
+      const cls = !r? "" : r.situacao==="Trabalhando"?"sit-T": r.situacao==="Folga"?"sit-F": r.situacao==="Férias"?"sit-Fe":"sit-Af";
+      const txt = !r? "" : r.situacao==="Trabalhando" ? r.entrada+"–"+r.saida : r.situacao==="Folga"?"FOLGA":r.situacao==="Férias"?"FÉRIAS":"AFAST";
+      html += `<td class="cel ${cls}" title="${r? r.turno+" · intervalo "+r.intervalo : ""} — clique para alterar situação"
+        onclick="alternarSituacao('${n}','${d}')">${txt}</td>`;
+    });
+    html += `</tr>`;
+  });
+  document.getElementById("tbMatriz").innerHTML = html;
+}
+
+function alternarSituacao(nome, data){
+  const key = FUNCIONARIOS.find(f=>f.nome===nome).id + "|" + data;
+  const ciclo = [null, "Férias", "Afastamento"];
+  const atual = overrides[key];
+  const idx = ciclo.indexOf(atual===undefined? null : atual);
+  const prox = ciclo[(idx+1)%ciclo.length];
+  if(prox===null) delete overrides[key]; else overrides[key]=prox;
+  gerarEscala(anoSel, mesSel, 1);
+  salvar();
+  render();
+}
+
+function renderTabelaEscala(){
+  const fil = escalaFiltrada();
+  document.getElementById("tbEscala").innerHTML =
+    `<tr><th>#</th><th>Nome</th><th>Setor</th><th>Cargo</th><th>Data</th><th>Dia da semana</th>
+     <th>Entrada</th><th>Saída</th><th>Intervalo</th><th>Total de horas</th><th>Situação</th>
+     <th>Domingo trabalhado</th><th>Domingo de folga</th></tr>` +
+    fil.map((r,i)=>
+      `<tr><td>${i+1}</td><td>${r.nome}</td><td>${r.setor}</td><td>${r.cargo}</td><td>${r.data}</td><td>${r.diaSem}</td>
+       <td>${r.entrada}</td><td>${r.saida}</td><td>${r.intervalo}</td>
+       <td>${r.horas? r.horas.toFixed(2).replace(".",","):"0,00"}</td>
+       <td class="${r.situacao==="Trabalhando"?"sit-T":r.situacao==="Folga"?"sit-F":r.situacao==="Férias"?"sit-Fe":"sit-Af"}">${r.situacao}</td>
+       <td class="${r.domingoTrab?"sit-D":""}">${r.domingoTrab}</td>
+       <td class="${r.domingoFolga?"sit-T":""}">${r.domingoFolga}</td></tr>`).join("");
+}
+
+/* ================= INICIALIZAÇÃO ================= */
+function sincronizarSelectores(){
+  document.getElementById("fMes").value = mesSel;
+  document.getElementById("fAno").value = anoSel;
+}
+function trocarPagina(p){
+  document.getElementById("pagGer").classList.toggle("ativa", p==="ger");
+  document.getElementById("pagEsc").classList.toggle("ativa", p==="esc");
+  document.getElementById("abaGer").classList.toggle("ativa", p==="ger");
+  document.getElementById("abaEsc").classList.toggle("ativa", p==="esc");
+}
+
+(function init(){
+  const hoje = new Date();
+  mesSel = hoje.getMonth()+1; anoSel = hoje.getFullYear();
+  const selM = document.getElementById("fMes");
+  MESES.forEach((m,i)=> selM.add(new Option(m, i+1)));
+  const selA = document.getElementById("fAno");
+  for(let a=hoje.getFullYear()-2; a<=hoje.getFullYear()+3; a++) selA.add(new Option(a, a));
+  const setores = [...new Set(FUNCIONARIOS.map(f=>f.setor))];
+  setores.forEach(s=> document.getElementById("fSetor").add(new Option(s,s)));
+  FUNCIONARIOS.forEach(f=> document.getElementById("fFunc").add(new Option(f.nome, f.nome)));
+  ["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"].forEach(d=>
+    document.getElementById("fDia").add(new Option(d,d)));
+  sincronizarSelectores();
+  document.getElementById("fData").value = hoje.toISOString().slice(0,10);
+  ["fMes","fAno"].forEach(id=> document.getElementById(id).addEventListener("change", e=>{
+    mesSel = +document.getElementById("fMes").value;
+    anoSel = +document.getElementById("fAno").value;
+    if(!carregar()) gerarEscala(anoSel, mesSel, 1);
+    render();
+  }));
+  ["fSetor","fFunc","fDia","fSit"].forEach(id=>
+    document.getElementById(id).addEventListener("change", render));
+
+  if(!carregar()) gerarEscala(anoSel, mesSel, 1);
+  render();
+})();
+</script>
+</body>
+</html>
