@@ -41,6 +41,13 @@ para os **36 funcionários** do supermercado (Seg–Sáb 07h–21h, Dom 07h–20
 - ✅ Alertas de cobertura por setor/dia (só onde é matematicamente inevitável:
   setores com 1–2 pessoas), com sugestão de reorganização.
 
+## Documentação
+
+- [Guia simples de uso (para leigos)](docs/GUIA_LEIGO.md) — como operar a planilha no dia a dia
+- [Comparativo das versões + relatório de testes](docs/COMPARATIVO_E_TESTES.md)
+- [Proposta de valor e ROI](docs/PROPOSTA_VALOR_ROI.md)
+- [Instalação das macros/botões](excel/LEIA-ME.md)
+
 ## Testar as regras
 
 ```bash
